@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspectaris 3D model viewer</title>
+<style>
+body { margin: 1rem; font: 1rem system-ui; background: #F6F5F0; color: #3D523D; }
+#model { height: min(70vh, 680px); max-width: 900px; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+</style>
+<h1>3D Model Viewer</h1>
+<p id="selection" role="status">Rotate the model and select a part.</p>
+<div id="model"></div>
+<a href="./manifest.json">Viewer manifest</a>
+<script type="module" src="/src/demo.js"></script>
+</html>

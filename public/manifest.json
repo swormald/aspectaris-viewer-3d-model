@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "3905030e-13c2-50de-843d-9dccf81d7249",
+  "repoType": "viewer-3d",
+  "name": "3D model viewer",
+  "entrypoints": {},
+  "accepts": [
+    "aspectaris.part-stats.v1"
+  ]
+}

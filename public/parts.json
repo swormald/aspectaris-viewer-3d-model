@@ -1,0 +1,32 @@
+[
+  {
+    "id": "09564741-7c7f-5c6f-bb71-8d066da0de99",
+    "label": "Head",
+    "node": "head"
+  },
+  {
+    "id": "b98a9e7e-06ce-56ab-83b5-57a02b122566",
+    "label": "Torso",
+    "node": "torso"
+  },
+  {
+    "id": "a258c282-2978-54e9-a6bf-6879f0a3bd79",
+    "label": "Left arm",
+    "node": "left-arm"
+  },
+  {
+    "id": "e7a4ad42-d109-5d2e-b801-3890b8bd9aae",
+    "label": "Right arm",
+    "node": "right-arm"
+  },
+  {
+    "id": "eaca59e2-b0c3-5bb1-86be-526bc66b6814",
+    "label": "Left leg",
+    "node": "left-leg"
+  },
+  {
+    "id": "2f16f42e-b8d9-5fb7-8ba2-baf328e96246",
+    "label": "Right leg",
+    "node": "right-leg"
+  }
+]
