@@ -8,6 +8,7 @@ try {
   const parts = await response.json();
   const viewer = await mountModel({
     container: document.querySelector('#model'),
+    toolbar: document.querySelector('#model-tools'),
     modelUrl: url('body.glb'),
     parts,
     onSelect: id => {
