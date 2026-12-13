@@ -19,11 +19,13 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
   const { scene: model } = await new GLTFLoader().parseAsync(bytes, '');
   const nodes = new Map();
   const partForNode = new Map();
+  const passThroughParts = new Set();
   const originalMaterials = new Map();
-  for (const { id, node } of parts) {
+  for (const { id, node, pickThrough } of parts) {
     const object = model.getObjectByName(node);
     if (!object || partForNode.has(object)) throw new Error(`Invalid or duplicate model node: ${node}`);
     partForNode.set(object, id);
+    if (pickThrough) passThroughParts.add(id);
     const meshes = [];
     object.traverse(child => {
       if (!child.isMesh) return;
@@ -39,7 +41,7 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
       meshes.push(child);
     });
     if (!meshes.length) throw new Error(`Model node has no meshes: ${node}`);
-    nodes.set(id, meshes);
+    nodes.set(id, { object, meshes });
   }
 
   const scene = new THREE.Scene();
@@ -90,8 +92,8 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
   }
 
   function updateParts() {
-    fadedMeshes = new Set([...fadedParts].flatMap(id => nodes.get(id)));
-    const selectedMeshes = new Set(nodes.get(selected));
+    fadedMeshes = new Set([...fadedParts].flatMap(id => nodes.get(id).meshes));
+    const selectedMeshes = new Set(nodes.get(selected)?.meshes);
     for (const [mesh, originals] of originalMaterials) {
       const faded = fadedMeshes.has(mesh);
       for (const { material, transparent, opacity, depthWrite, emissive } of originals) {
@@ -114,8 +116,24 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
     render();
   }
 
-  function select(id) {
+  const partBounds = new THREE.Box3();
+  const partCenter = new THREE.Vector3();
+  const cameraOffset = new THREE.Vector3();
+
+  function select(id, { center = true } = {}) {
+    const part = nodes.get(id);
+    if (!part) return;
     selected = id;
+    if (center) {
+      partBounds.setFromObject(part.object);
+      if (!partBounds.isEmpty()) {
+        partBounds.getCenter(partCenter);
+        cameraOffset.subVectors(camera.position, controls.target);
+        controls.target.copy(partCenter);
+        camera.position.copy(partCenter).add(cameraOffset);
+        controls.update();
+      }
+    }
     updateParts();
   }
 
@@ -158,15 +176,21 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
       2 * (event.clientX - box.left) / box.width - 1,
       1 - 2 * (event.clientY - box.top) / box.height,
     ), camera);
+    let fallback;
     for (const hit of ray.intersectObject(model, true)) {
       if (fadedMeshes.has(hit.object)) continue;
       for (let object = hit.object; object; object = object.parent) {
-        if (partForNode.has(object)) {
-          onSelect(partForNode.get(object));
-          return;
+        const partId = partForNode.get(object);
+        if (!partId) continue;
+        if (passThroughParts.has(partId)) {
+          fallback ??= partId;
+          break;
         }
+        onSelect(partId);
+        return;
       }
     }
+    if (fallback) onSelect(fallback);
   });
 
   return { select };
