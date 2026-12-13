@@ -62,6 +62,7 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
   container.append(renderer.domElement);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(center);
+  const initialDistance = camera.position.distanceTo(controls.target);
   controls.minDistance = size * 0.25;
   controls.maxDistance = size * 8;
   controls.update();
@@ -193,5 +194,5 @@ export async function mountModel({ container, modelUrl, parts, onSelect, toolbar
     if (fallback) onSelect(fallback);
   });
 
-  return { select };
+  return { select, zoomRatio: () => camera.position.distanceTo(controls.target) / initialDistance };
 }
